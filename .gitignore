@@ -1,0 +1,5 @@
+# Unredacted originals never go in the repo
+samples/raw/
+*.eml.orig
+__pycache__/
+.pytest_cache/

@@ -5,9 +5,9 @@ Date: 2 November 2026
 
 ## Method
 
-Each sample was downloaded from Gmail as a raw `.eml` file ("Show original" → "Download original") and opened as plain text in VS Code. Nothing was rendered in a mail client, so no remote images or tracking pixels loaded, and no link was clicked.
+Samples 1 and 2 were downloaded from Gmail as raw `.eml` files ("Show original" → "Download original") and opened as plain text in VS Code. They were not rendered for the analysis, so no remote images or tracking pixels loaded, and no link was clicked. The three extra copies of Sample 1 were only available as Gmail prints, so only their visible fields were compared.
 
-For each sample I:
+For Samples 1 and 2 I:
 
 1. Read the routing headers: `From`, `Sender`, `Return-Path`, `Reply-To`, `Received` and `Authentication-Results`.
 2. Checked whether the domains that passed SPF and DKIM match the visible `From` domain (DMARC alignment), and whether the `From` domain exists at all (IANA root zone list).
@@ -36,12 +36,12 @@ Received 9 Oct 2026, filtered to Spam by Gmail.
 |---|---|---|
 | From (display name) | `[inbox-a-user]` | The recipient's own username. Makes the message look like a system notice about the user's own account. |
 | From (address) | `alert-634-33173@qxpwe[.]gwv` | `.gwv` is not a real top-level domain (absent from the IANA root zone list, version 2026110100). The address cannot exist, cannot receive replies and cannot publish SPF or DMARC records. It is forged. |
-| Sender | `[inbox-a-user]@634.33173.57Xw.sb051.jardinfrais.my[.]id` | The real sending domain. Long, machine-generated subdomain under `jardinfrais.my.id` (a zone under Indonesia's `.id` ccTLD). Unrelated to the From domain. |
+| Sender | `[inbox-a-user]@634.33173.57Xw.sb051.jardinfrais.my[.]id` | The real sending domain. Long, machine-generated subdomain under `jardinfrais.my[.]id` (a zone under Indonesia's `.id` ccTLD). Unrelated to the From domain. |
 | Return-Path | `634-33173@sb051.jardinfrais.my[.]id` | Bounces go to the attacker's domain, not to the From domain. Same infrastructure as Sender. |
 | Reply-To | none | Replies would go to the non-existent `.gwv` address. The attacker does not want replies; the goal is the click. |
 | To | `me@aol.com` | Not the recipient. The real recipient was blind-copied, which points to a bulk campaign. |
-| SPF | pass for `sb051.jardinfrais.my.id` (IP 46.105.89.225) | Proves only that the attacker's own domain allows this server. Says nothing about the From domain. The server's reverse DNS (`verbenet.inria.fr`) does not match its HELO name (`sb051.store`). |
-| DKIM | pass, `d=634.33173.57Xw.sb051.jardinfrais.my.id`, `a=rsa-sha1` | Signed by the attacker's domain, not the From domain. Uses rsa-sha1, which RFC 8301 deprecates for DKIM signing. |
+| SPF | pass for `sb051.jardinfrais.my[.]id` (IP 46.105.89.225) | Proves only that the attacker's own domain allows this server. Says nothing about the From domain. The server's reverse DNS (`verbenet.inria.fr`) does not match its HELO name (`sb051[.]store`). |
+| DKIM | pass, `d=634.33173.57Xw.sb051.jardinfrais.my[.]id`, `a=rsa-sha1` | Signed by the attacker's domain, not the From domain. Uses rsa-sha1, which RFC 8301 deprecates for DKIM signing. |
 | DMARC | no result | No DMARC check was possible: the From domain does not exist, so there is no policy to look up. The two "pass" results never get tied to the visible sender. |
 
 ### Links
@@ -67,8 +67,8 @@ The `uid`, `vid` and `cid` parameters are per-victim tracking IDs. Opening the l
 
 ### Red flags
 
-1. **Impossible From domain:** `qxpwe.gwv` uses a TLD that does not exist → the visible sender is fabricated.
-2. **Sender mismatch:** From is `.gwv`, while Sender, Return-Path, SPF and DKIM all point to `jardinfrais.my.id` → the real sender is hiding behind a fake address.
+1. **Impossible From domain:** `qxpwe[.]gwv` uses a TLD that does not exist → the visible sender is fabricated.
+2. **Sender mismatch:** From is `.gwv`, while Sender, Return-Path, SPF and DKIM all point to `jardinfrais.my[.]id` → the real sender is hiding behind a fake address.
 3. **Authentication passes but does not align:** SPF and DKIM pass only for the attacker's own domain, and DMARC is absent → "pass" here proves nothing about who the email claims to be from.
 4. **Display name is the victim's own username** → designed to look like an internal account notice.
 5. **Forged headers below Google's entry point:** a fake `Received: from efianalytics.com` line (with tracking parameters as its "id"), `X-Google-Sender-Delegation: ... Trusted Sender`, `X-Original-Sender` and a fake `Delivered-To: me@gmail.com` all appear after the real `Received ... by mx.google.com` line → the sender wrote them to look trusted. Google did not add them.
@@ -86,11 +86,11 @@ The email pressures the user into "verifying payment details" to avoid losing th
 
 **Malicious** → Block and escalate.
 
-- Block the sending domain `jardinfrais.my.id`, the sending IP `46.105.89.225`, and the fake domain `qxpwe.gwv` at the mail gateway.
-- Block the URL `storage.googleapis.com/obsidianly/` (path-level, since blocking all of `storage.googleapis.com` would break legitimate Google Cloud use).
+- Block the sending domain `jardinfrais.my[.]id`, the sending IP `46.105.89.225`, and the fake domain `qxpwe[.]gwv` at the mail gateway.
+- Block the URL `storage.googleapis[.]com/obsidianly/` (path-level, since blocking all of `storage.googleapis.com` would break legitimate Google Cloud use).
 - Report the bucket to Google Cloud abuse.
 - Search all mailboxes for the same `Return-Path` domain and purge matching messages.
-- Check proxy logs for any visit to `storage.googleapis.com/obsidianly/`. Anyone who visited should reset passwords and monitor their card.
+- Check proxy logs for any visit to `storage.googleapis[.]com/obsidianly/`. Anyone who visited should reset passwords and monitor their card.
 
 ### Campaign correlation: the same lure in a second inbox
 

@@ -18,7 +18,7 @@ All samples came from Gmail accounts I control. Each was saved with "Show origin
 
 ## Findings summary
 
-- **SPF and DKIM passed on the phishing email**, but only for the attacker's own domain (`jardinfrais.my.id`). The visible From domain (`qxpwe.gwv`) uses a TLD that does not exist, so DMARC had nothing to check. The legitimate control passed DMARC, aligned with its From domain under a reject policy. Alignment, not the word "pass", is what separated them.
+- **SPF and DKIM passed on the phishing email**, but only for the attacker's own domain (`jardinfrais.my[.]id`). The visible From domain (`qxpwe[.]gwv`) uses a TLD that does not exist, so DMARC had nothing to check. The legitimate control passed DMARC, aligned with its From domain under a reject policy. Alignment, not the word "pass", is what separated them.
 - **The phishing link points to `storage.googleapis.com`**, a Google domain, so URL-reputation filters see a trusted host.
 - **The sender forged trust signals inside the headers** (`X-Google-Sender-Delegation: Trusted Sender`, a fake `Received` line) and padded the body with hidden junk text to defeat content filters.
 - **The campaign rotates a fake domain on every send** (`.gwv`, `.yzk`, `.asb`, `.tyt`) and used each victim's own username as the display name. Blocking by domain misses every new copy; blocking by template catches all of them.
@@ -60,7 +60,7 @@ Every check in the checklist has a known bypass. The main ones, with what still 
 
 ## Security choices
 
-- **Raw source only:** emails were read as plain text in VS Code, never rendered, so tracking pixels and scripts never loaded.
+- **Raw source only:** the first phishing email and the Google control were read as plain text in VS Code, not rendered, so tracking pixels and scripts never loaded. The three extra campaign copies were only available as Gmail prints.
 - **No clicks, no scans that leak identity:** link targets were extracted from the HTML source. Per-victim tracking parameters (`uid`, `vid`, `cid`) were identified and removed before any URL appears in the report.
 - **Defanged indicators:** all malicious domains and URLs are written as `hxxps://example[.]com` so they can't be clicked by accident.
 - **Redaction:** real names and addresses replaced with Inbox A / B / C. Unredacted originals stay in `samples/raw/`, which is gitignored.

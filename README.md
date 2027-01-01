@@ -31,6 +31,7 @@ Full analysis: [report.md](report.md)
 - Decision tree (source: [decision-tree.mmd](decision-tree.mmd)):
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260}}}%%
 flowchart TD
     A([Incoming suspicious email]) --> Q1["<b>Is the sender verified?</b><br/>From domain exists and<br/>passes DMARC, aligned<br/>with SPF or DKIM"]
     Q1 -->|No| Q2["<b>Does it ask for anything?</b><br/>Credentials, payment,<br/>call-back, download, or<br/>link to unknown page"]

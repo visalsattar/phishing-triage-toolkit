@@ -1,6 +1,6 @@
 # Phishing Triage Toolkit
 
-Analysis of real phishing and legitimate emails, with a non-expert triage checklist, a decision tree, and how attackers bypass each check. Built as Project 3 of the DecodeLabs Cybersecurity internship.
+Analysis of real phishing and legitimate emails, with a non-expert triage checklist, a decision tree, and how attackers bypass each check. A small personal project.
 
 ## What it is
 
@@ -32,18 +32,24 @@ Full analysis: [report.md](report.md)
 
 ```mermaid
 flowchart TD
-    A[Incoming suspicious email] --> Q1{Does the From domain exist<br/>and pass DMARC, aligned<br/>with SPF or DKIM?}
-    Q1 -->|No| Q2{Does it ask for credentials,<br/>payment, a call-back or a download,<br/>or link to an unknown page?}
-    Q1 -->|Yes| Q3{Any red flag anyway?<br/>Unexpected request, urgency,<br/>lookalike or new domain,<br/>link to an unrelated domain}
-    Q2 -->|Yes| M[Malicious]
-    Q2 -->|No| S[Suspicious]
-    Q3 -->|Yes| Q4{Does the link or attachment<br/>flag in a sandbox or threat intel?}
-    Q3 -->|No| OK[Safe]
-    Q4 -->|Yes| M
-    Q4 -->|No / can't check| S
-    OK --> C[Close]
-    S --> W[Warn user and verify out-of-band]
-    M --> B[Block domain/URL, purge from all inboxes, escalate]
+    A([Incoming suspicious email]) --> Q1["<b>Is the sender verified?</b><br/>From domain exists and<br/>passes DMARC, aligned<br/>with SPF or DKIM"]
+    Q1 -->|No| Q2["<b>Does it ask for anything?</b><br/>Credentials, payment,<br/>call-back, download, or<br/>link to unknown page"]
+    Q1 -->|Yes| Q3["<b>Any red flag anyway?</b><br/>Unexpected request,<br/>urgency, lookalike or<br/>new domain, link to an<br/>unrelated domain"]
+    Q3 -->|Yes| Q4["<b>Is it a known threat?</b><br/>Link or attachment flags<br/>in sandbox or threat intel"]
+    Q3 -->|No| OK["<b>Safe</b><br/>Close"]
+    Q2 -->|Yes| M1["<b>Malicious</b><br/>Block domain/URL,<br/>purge from all<br/>inboxes, escalate"]
+    Q2 -->|No| S1["<b>Suspicious</b><br/>Warn user, verify<br/>out-of-band"]
+    Q4 -->|Yes| M2["<b>Malicious</b><br/>Block domain/URL,<br/>purge from all<br/>inboxes, escalate"]
+    Q4 -->|"No / can't check"| S2["<b>Suspicious</b><br/>Warn user, verify<br/>out-of-band"]
+
+    classDef question fill:#1f3a5f,stroke:#58a6ff,color:#ffffff
+    classDef bad fill:#8e1519,stroke:#ff7b72,color:#ffffff
+    classDef warn fill:#7a4b00,stroke:#e3b341,color:#ffffff
+    classDef good fill:#14532d,stroke:#56d364,color:#ffffff
+    class Q1,Q2,Q3,Q4 question
+    class M1,M2 bad
+    class S1,S2 warn
+    class OK good
 ```
 
 ## How attackers bypass these checks
